@@ -217,212 +217,23 @@ Gera um questionário sobre a obra usando IA, para apoiar o estudo. Prioridade: 
 
 ## 6. Modelos de análise
 
-### 6.1 Diagrama de casos de uso
 
-```plantuml
-@startuml
-left to right direction
-actor "Bibliotecário" as B
-actor "Usuário" as U
+<img width="1202" height="1364" alt="1-casos-de-uso" src="https://github.com/user-attachments/assets/b0b7c019-4372-4941-85ef-120bcd193297" />
 
-rectangle "Biblioteca Digital" {
-  usecase "Incluir obra" as UC1
-  usecase "Atualizar obra" as UC2
-  usecase "Remover obra" as UC3
-  usecase "Consultar obras" as UC4
-  usecase "Ler obra" as UC5
-  usecase "Salvar obra" as UC6
-  usecase "Comentar obra" as UC7
-  usecase "Resumir obra com IA" as UC8
-  usecase "Gerar questionário com IA" as UC9
-}
 
-B --> UC1
-B --> UC2
-B --> UC3
-B --> UC4
-U --> UC4
-U --> UC5
-U --> UC6
-U --> UC7
-U --> UC8
-U --> UC9
-@enduml
-```
+<img width="1280" height="1518" alt="2-classes" src="https://github.com/user-attachments/assets/ac5524c0-a36c-4de9-8bc5-48e9a933a794" />
 
-### 6.2 Diagrama de classes
 
-```plantuml
-@startuml
-skinparam classAttributeIconSize 0
 
-abstract class Usuario {
-  -id: int
-  -nome: String
-  -email: String
-  -senhaHash: String
-  +autenticar(email, senha): boolean
-}
+<img width="1055" height="1165" alt="3-sequencia-incluir-obra" src="https://github.com/user-attachments/assets/36bbe5f5-9974-4b2b-b8e5-5950c7a6935e" />
 
-class Bibliotecario {
-  +incluirObra(dados, arquivo): Obra
-  +atualizarObra(idObra, dados): void
-  +removerObra(idObra): void
-  +consultarObras(termo): Obra
-}
 
-class Leitor {
-  +consultarObras(termo): Obra
-  +lerObra(idObra): void
-  +salvarObra(idObra): void
-  +comentarObra(idObra, texto): Comentario
-  +resumirObra(idObra): Resumo
-  +gerarQuestionario(idObra): Questionario
-}
 
-class Obra {
-  -id: int
-  -titulo: String
-  -autor: String
-  -arquivoDigital: String
-  -dataInclusao: Date
-  +atualizarDados(dados): void
-  +obterConteudo(): String
-}
+<img width="1055" height="1448" alt="4-sequencia-consultar-ler-obra" src="https://github.com/user-attachments/assets/2bca0bd9-dd18-4ee6-a595-07b831b07643" />
 
-class ObraSalva {
-  -id: int
-  -dataSalvamento: Date
-}
+<img width="1055" height="1307" alt="5-sequencia-resumir-obra-ia" src="https://github.com/user-attachments/assets/b4ebae36-a849-4729-adfb-f00fc21f5ac4" />
 
-class Comentario {
-  -id: int
-  -texto: String
-  -data: Date
-}
 
-class Resumo {
-  -id: int
-  -texto: String
-  -dataGeracao: Date
-}
-
-class Questionario {
-  -id: int
-  -dataGeracao: Date
-}
-
-class Pergunta {
-  -enunciado: String
-  -alternativas: String
-  -respostaCorreta: String
-}
-
-class ServicoIA <<externo>> {
-  +gerarResumo(conteudo): String
-  +gerarPerguntas(conteudo): Pergunta
-}
-
-Usuario <|-- Bibliotecario
-Usuario <|-- Leitor
-Bibliotecario "1" --> "0..*" Obra : gerencia
-Leitor "1" --> "0..*" ObraSalva : possui
-ObraSalva "0..*" --> "1" Obra : refere-se a
-Leitor "1" --> "0..*" Comentario : escreve
-Comentario "0..*" --> "1" Obra : sobre
-Obra "1" --> "0..*" Resumo : tem
-Obra "1" --> "0..*" Questionario : tem
-Questionario "1" *-- "1..*" Pergunta : contém
-Leitor ..> ServicoIA : usa
-@enduml
-```
-
-### 6.3 Diagramas de sequência
-
-#### 6.3.1 Incluir obra
-
-```plantuml
-@startuml
-actor "Bibliotecário" as B
-participant "Tela de Cadastro" as T
-participant "Sistema" as S
-participant "Banco de Dados" as BD
-
-B -> T : Escolhe "Incluir obra"
-T --> B : Exibe formulário
-B -> T : Preenche dados e envia arquivo
-T -> S : incluirObra(dados, arquivo)
-S -> BD : Valida e grava a obra
-alt dados válidos
-  BD --> S : Confirmação
-  S --> T : Obra cadastrada
-  T --> B : Exibe confirmação
-else dados inválidos
-  S --> T : Erro de validação
-  T --> B : Exibe mensagem de erro
-end
-@enduml
-```
-
-#### 6.3.2 Consultar e ler obra
-
-```plantuml
-@startuml
-actor "Usuário" as U
-participant "Tela de Busca" as T
-participant "Sistema" as S
-participant "Banco de Dados" as BD
-
-U -> T : Informa termo de busca
-T -> S : consultarObras(termo)
-S -> BD : Busca por título e autor
-BD --> S : Lista de obras
-alt há resultados
-  S --> T : Lista de obras
-  T --> U : Exibe resultados
-  U -> T : Seleciona "Ler"
-  T -> S : lerObra(idObra)
-  S -> BD : Busca conteúdo da obra
-  BD --> S : Arquivo digital
-  S --> T : Conteúdo da obra
-  T --> U : Exibe a obra
-else sem resultados
-  S --> T : Nenhuma obra encontrada
-  T --> U : Exibe mensagem
-end
-@enduml
-```
-
-#### 6.3.3 Resumir obra com IA
-
-```plantuml
-@startuml
-actor "Usuário" as U
-participant "Tela da Obra" as T
-participant "Sistema" as S
-participant "Banco de Dados" as BD
-participant "Serviço de IA" as IA
-
-U -> T : Escolhe "Resumir com IA"
-T -> S : resumirObra(idObra)
-S -> BD : Busca conteúdo
-BD --> S : Conteúdo
-S -> IA : gerarResumo(conteudo)
-alt IA disponível
-  IA --> S : Texto do resumo
-  S -> BD : Grava resumo
-  S --> T : Resumo gerado por IA
-  T --> U : Exibe o resumo
-else IA indisponível
-  IA --> S : Erro
-  S --> T : Falha ao gerar resumo
-  T --> U : Exibe mensagem de erro
-end
-@enduml
-```
-
-O fluxo de gerar questionário com IA segue o mesmo desenho do resumo, trocando `resumirObra` por `gerarQuestionario` e `gerarResumo` por `gerarPerguntas`.
 
 ### 6.4 Especificações de caso de uso
 
-As especificações detalhadas de cada caso de uso (uma por integrante do grupo) estão na página da Wiki dedicada aos casos de uso.
