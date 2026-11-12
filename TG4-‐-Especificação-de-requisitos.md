@@ -235,5 +235,4 @@ Gera um questionário sobre a obra usando IA, para apoiar o estudo. Prioridade: 
 
 
 
-### 6.4 Especificações de caso de uso
 
